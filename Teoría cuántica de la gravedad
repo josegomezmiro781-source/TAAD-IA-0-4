@@ -1,0 +1,37 @@
+def acoplar_escalas(escala_gravedad: float, escala_cuantica: float, umbral_acoplamiento: float):
+    """
+    Modelo prototipo TAAD para explorar el acoplamiento entre un régimen continuo/gravitatorio
+    y un régimen discreto/cuántico según un umbral de tensión/acoplamiento.
+    """
+    diferencia = abs(escala_gravedad - escala_cuantica)
+    promedio = (escala_gravedad + escala_cuantica) / 2.0
+
+    if diferencia <= umbral_acoplamiento:
+        return "ACOPLAMIENTO_AFIN", round(promedio, 4)
+
+    # Reorganización ante disyunción de escalas
+    ajuste = (escala_gravedad + escala_cuantica) / 2.0
+    return "DISYUNCION_REORGANIZADA", round(ajuste, 4)
+
+
+def probar_escenarios():
+    casos = [
+        ((10.0, 10.5, 1.0), ("ACOPLAMIENTO_AFIN", 10.25)),
+        ((5.0, 5.0, 0.5), ("ACOPLAMIENTO_AFIN", 5.0)),
+        ((10.0, 2.0, 3.0), ("DISYUNCION_REORGANIZADA", 6.0)),
+        ((100.0, 10.0, 20.0), ("DISYUNCION_REORGANIZADA", 55.0)),
+        ((0.0, 0.0, 0.1), ("ACOPLAMIENTO_AFIN", 0.0)),
+    ]
+
+    aciertos = 0
+    for entradas, esperado in casos:
+        resultado = acoplar_escalas(*entradas)
+        assert resultado == esperado, f"Fallo en {entradas}: obtenido {resultado}, esperado {esperado}"
+        aciertos += 1
+
+    porcentaje = int((aciertos / len(casos)) * 100)
+    print(f"Prueba de Python superada: {aciertos}/{len(casos)} casos ({porcentaje}%)")
+
+
+if __name__ == "__main__":
+    probar_escenarios()
