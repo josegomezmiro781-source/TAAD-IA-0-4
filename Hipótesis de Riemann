@@ -1,0 +1,22 @@
+def evaluar_eje_riemann(parte_real, eje_critico=0.5, tolerancia=0.0):
+    desvio = abs(parte_real - eje_critico)
+    if desvio <= tolerancia:
+        return "ACOPLADO_EN_EJE", parte_real, desvio
+    return "DISYUNCION_DESVIADA", parte_real, desvio
+
+
+def probar_banco():
+    casos = [
+        evaluar_eje_riemann(0.5, 0.5, 0.0) == ("ACOPLADO_EN_EJE", 0.5, 0.0),
+        evaluar_eje_riemann(0.5, 0.5, 0.01) == ("ACOPLADO_EN_EJE", 0.5, 0.0),
+        evaluar_eje_riemann(0.505, 0.5, 0.01) == ("ACOPLADO_EN_EJE", 0.505, 0.005),
+        evaluar_eje_riemann(0.7, 0.5, 0.0) == ("DISYUNCION_DESVIADA", 0.7, 0.2),
+        evaluar_eje_riemann(0.25, 0.5, 0.05) == ("DISYUNCION_DESVIADA", 0.25, 0.25),
+    ]
+    aciertos = sum(1 for ok in casos if ok)
+    porcentaje = int((aciertos / len(casos)) * 100)
+    print(f"prueba superada {aciertos}/{len(casos)} {porcentaje}%")
+
+
+if __name__ == "__main__":
+    probar_banco()
