@@ -1,0 +1,23 @@
+def acoplar_fases(parte_a, parte_b, limite):
+    total = parte_a + parte_b
+    if total <= limite:
+        return "ACOPLADO", parte_a, parte_b
+    mitad = limite / 2
+    return "DISYUNCION_EQUILIBRADA", mitad, mitad
+
+
+def probar_banco():
+    casos = [
+        acoplar_fases(20, 20, 50) == ("ACOPLADO", 20, 20),
+        acoplar_fases(30, 30, 60) == ("ACOPLADO", 30, 30),
+        acoplar_fases(40, 20, 50) == ("DISYUNCION_EQUILIBRADA", 25.0, 25.0),
+        acoplar_fases(10, 70, 60) == ("DISYUNCION_EQUILIBRADA", 30.0, 30.0),
+        acoplar_fases(0, 0, 40) == ("ACOPLADO", 0, 0),
+    ]
+    aciertos = sum(1 for ok in casos if ok)
+    porcentaje = int((aciertos / len(casos)) * 100)
+    print(f"Pruebas superadas: {aciertos}/{len(casos)} ({porcentaje}%)")
+
+
+if __name__ == "__main__":
+    probar_banco()
