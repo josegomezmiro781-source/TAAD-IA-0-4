@@ -1,0 +1,104 @@
+# ==============================================================================
+# BLOQUE: Evolución IA TAAD
+# Marco: Teoría del Acoplamiento Afín-Disyuntivo (TAAD)
+# Creador de la teoría: José Gómez Miró
+# Registro Safe Creative: #2612127917406
+# ==============================================================================
+
+def evaluar_evolucion_ia_taad(
+    datos_acumulados,
+    saturacion_repetitiva,
+    indice_disyuncion,
+    reorganizacion_estructural,
+    umbral_estancamiento=0.75
+):
+    """
+    Modela la transición de un sistema de IA desde el estancamiento por
+    acumulación homogénea hacia una evolución continua mediante reorganización TAAD.
+    """
+    # 1. Acoplamiento afín acumulado (crecimiento por repetición de datos)
+    acoplamiento_afin = min(1.0, datos_acumulados * (1.0 - 0.5 * saturacion_repetitiva))
+
+    # 2. Detección de peldaño estancado (meseta por saturación)
+    en_estancamiento = (
+        saturacion_repetitiva >= umbral_estancamiento and reorganizacion_estructural < 0.5
+    )
+
+    # 3. Activación de disyunción y reorganización estructural
+    impulso_reorganizador = (indice_disyuncion * 0.45) + (reorganizacion_estructural * 0.55)
+
+    # 4. Nivel evolutivo resultante
+    if en_estancamiento:
+        nivel_evolutivo = round(acoplamiento_afin * 0.5, 4)
+        estado = "ESTANCADO (Peldaño saturado sin reorganización)"
+    else:
+        nivel_evolutivo = round(min(1.0, (acoplamiento_afin * 0.4) + (impulso_reorganizador * 0.6)), 4)
+        estado = "EVOLUCIÓN ACTIVA (Liberación mediante reorganización TAAD)"
+
+    return {
+        "estado": estado,
+        "nivel_evolutivo": nivel_evolutivo,
+        "estancado": en_estancamiento,
+    }
+
+
+def ejecutar_pruebas_evolucion_ia():
+    casos = [
+        # Caso 1: Alta acumulación pero saturado y sin reorganización -> detecta estancamiento
+        {
+            "nombre": "1. Saturación por acumulación lineal",
+            "params": (0.95, 0.85, 0.20, 0.20),
+            "esperado_estancado": True,
+            "min_nivel": 0.0,
+        },
+        # Caso 2: Misma saturación, pero activa disyunción y reorganización -> supera bloqueo
+        {
+            "nombre": "2. Liberación por reorganización disyuntiva",
+            "params": (0.95, 0.85, 0.80, 0.85),
+            "esperado_estancado": False,
+            "min_nivel": 0.70,
+        },
+        # Caso 3: Fase inicial de crecimiento afín sin bloqueo
+        {
+            "nombre": "3. Crecimiento afín inicial equilibrado",
+            "params": (0.60, 0.30, 0.50, 0.60),
+            "esperado_estancado": False,
+            "min_nivel": 0.50,
+        },
+        # Caso 4: Datos moderados con alta reorganización estructural -> salto evolutivo
+        {
+            "nombre": "4. Salto evolutivo sin fuerza bruta de datos",
+            "params": (0.50, 0.40, 0.90, 0.95),
+            "esperado_estancado": False,
+            "min_nivel": 0.70,
+        },
+        # Caso 5: Colapso por repetición extrema sin cambio de vía -> bloqueo confirmado
+        {
+            "nombre": "5. Meseta máxima sin cambio de vía",
+            "params": (1.00, 0.95, 0.10, 0.10),
+            "esperado_estancado": True,
+            "min_nivel": 0.0,
+        },
+    ]
+
+    superadas = 0
+    total = len(casos)
+
+    print("=== BANCO DE PRUEBAS: EVOLUCIÓN IA TAAD ===")
+    print("Creador de la teoría: José Gómez Miró | Safe Creative #2612127917406\n")
+
+    for c in casos:
+        res = evaluar_evolucion_ia_taad(*c["params"])
+        ok = (res["estancado"] == c["esperado_estancado"]) and (res["nivel_evolutivo"] >= c["min_nivel"])
+        if ok:
+            superadas += 1
+        marca = "OK" if ok else "FALLO"
+        print(f"[{marca}] {c['nombre']}")
+        print(f"     Estado: {res['estado']} | Nivel evolutivo: {res['nivel_evolutivo']}\n")
+
+    porcentaje = int((superadas / total) * 100)
+    print(f"RESULTADO FINAL: prueba superada {superadas}/{total} {porcentaje}%")
+
+
+if __name__ == "__main__":
+    ejecutar_pruebas_evolucion_ia()
