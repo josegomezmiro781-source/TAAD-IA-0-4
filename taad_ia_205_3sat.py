@@ -113,3 +113,4 @@ def ejecutar_benchmark(num_vars=50, max_ciclos=2000):
 
 if __name__ == "__main__":
     ejecutar_benchmark()
+    
