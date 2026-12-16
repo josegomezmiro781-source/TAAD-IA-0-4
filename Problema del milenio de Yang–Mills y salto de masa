@@ -1,0 +1,26 @@
+def evaluar_acoplamiento_hodge(peso_clase, cobertura_algebraica, margen_ajuste=1.0):
+    desfase = round(abs(peso_clase - cobertura_algebraica), 4)
+    if desfase == 0.0:
+        estado = "ACOPLADO_ALGEBRAICO"
+    elif desfase <= margen_ajuste:
+        estado = "ACOPLADO_REORGANIZADO"
+    else:
+        estado = "DISYUNCION_PENDIENTE"
+    return estado, peso_clase, cobertura_algebraica, desfase
+
+
+def probar_banco():
+    casos = [
+        evaluar_acoplamiento_hodge(4.0, 4.0, 1.0) == ("ACOPLADO_ALGEBRAICO", 4.0, 4.0, 0.0),
+        evaluar_acoplamiento_hodge(6.0, 5.2, 1.0) == ("ACOPLADO_REORGANIZADO", 6.0, 5.2, 0.8),
+        evaluar_acoplamiento_hodge(3.0, 4.0, 1.0) == ("ACOPLADO_REORGANIZADO", 3.0, 4.0, 1.0),
+        evaluar_acoplamiento_hodge(8.0, 5.5, 1.0) == ("DISYUNCION_PENDIENTE", 8.0, 5.5, 2.5),
+        evaluar_acoplamiento_hodge(2.5, 2.5, 0.5) == ("ACOPLADO_ALGEBRAICO", 2.5, 2.5, 0.0),
+    ]
+    aciertos = sum(1 for ok in casos if ok)
+    porcentaje = int((aciertos / len(casos)) * 100)
+    print(f"prueba superada {aciertos}/{len(casos)} {porcentaje}%")
+
+
+if __name__ == "__main__":
+    probar_banco()
