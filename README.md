@@ -1,7 +1,7 @@
-# TAAD-IA 0.4
+## TAAD Eco SH (`v11_slew_hold`)
 
-Arquitectura autónoma basada en la Teoría del Acoplamiento Afín-Disyuntivo, diseñada para romper el estancamiento evolutivo de la IA. Incluye detector de estancamiento, candados anti-afinidad por distancia de Jaccard y reacoplamiento selectivo.
+Envoltorio determinista en Python para **seguridad, estabilización y frenado suave** de sistemas de control (arquitectura `Planner -> PD -> TAAD Eco SH -> Actuators`), diseñado para actuar sin modificar el planificador ni el código original.
 
-**Autoría:** por el creador de la teoría José Gómez Miró (Registro Safe Creative #2612127917406).  
-**Caso de prueba:** escasez hídrica en Níjar.
-**Versión Auditada 1.0.4:** Motor con validación físico-contable, doble trazabilidad y stress test de diez ciclos superado.
+- **Registro:** Safe Creative #2612127917406
+- **Autor:** José Gómez Miró
+- **Contacto:** josegomezmiro781@gmail.com | 656973611
