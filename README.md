@@ -5,3 +5,4 @@ Envoltorio determinista en Python para **seguridad, estabilización y frenado su
 - **Registro:** Safe Creative #2612127917406
 - **Autor:** José Gómez Miró
 - **Contacto:** josegomezmiro781@gmail.com | 656973611
+ 
