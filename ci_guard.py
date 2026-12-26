@@ -117,3 +117,17 @@ def validar_json_robusto(ruta_json, max_bytes=1_048_576, campos_requeridos=()):
     if faltan:
         return False, f"Faltan campos en {p}: {', '.join(faltan)}"
     return True, data
+# --- TAAD v0.5.4: resolucion canonica y contencion de ruta ---
+from pathlib import Path as _Path
+
+def validar_ruta_contenida(ruta_objetivo, base_dir):
+    """Comprueba que ruta_objetivo resuelta permanece dentro de base_dir."""
+    base = _Path(base_dir).resolve()
+    objetivo = _Path(ruta_objetivo).resolve()
+    try:
+        objetivo.relative_to(base)
+    except ValueError:
+        return False, f"Ruta fuera de base ({base}): {objetivo}"
+    if not objetivo.exists():
+        return False, f"Ruta inexistente tras resolver: {objetivo}"
+    return True, objetivo
