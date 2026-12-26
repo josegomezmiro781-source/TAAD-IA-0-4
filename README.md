@@ -19,3 +19,4 @@ python3 demo_agplavix.py
 ```bash
 python3 -m unittest discover -v
 ```
+- **`schema_guard.py`:** valida tipos (`bool` excluido), finitud y rangos antes del pipeline (`ReporteEsquema`).
