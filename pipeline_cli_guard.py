@@ -3,6 +3,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from schema_guard import validar_campos_json
 from audit_report_guard import auditar_objetivo as generar_informe_auditoria
 from prune_guard import podar_releases
 from verify_zip_guard import verificar_zip_lote
@@ -97,3 +98,8 @@ def validar_informe_ciclo(informe: object) -> tuple[bool, list[str]]:
     elif not isinstance(poda, dict):
         errores.append('poda_no_dict')
     return len(errores) == 0, errores
+
+def validar_payload_cli(payload: object, obligatorios: tuple[str, ...] = ()) -> tuple[bool, list[str]]:
+    if obligatorios:
+        return validar_campos_json(payload, obligatorios)
+    return (isinstance(payload, dict), [] if isinstance(payload, dict) else ['payload_no_dict'])
