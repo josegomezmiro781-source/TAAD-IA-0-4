@@ -14,3 +14,14 @@ def reproducir_lote(directorio: str | Path, prefijo: str = 'traza') -> tuple[boo
     valido = verificar_lote_auditado(base)
     traza = cargar_traza_json(base / f'{prefijo}.json')
     return valido, resumir_reportes(traza)
+
+def verificar_lotes(directorios: list[str | Path], prefijo: str = 'traza') -> dict[str, bool]:
+    resultados: dict[str, bool] = {}
+    for d in directorios:
+        base = Path(d)
+        try:
+            valido, _ = reproducir_lote(base, prefijo=prefijo)
+        except Exception:
+            valido = False
+        resultados[str(base)] = valido
+    return resultados
