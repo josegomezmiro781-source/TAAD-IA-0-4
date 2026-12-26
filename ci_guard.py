@@ -145,3 +145,22 @@ def validar_json_esquema_minimo(datos, esquema_tipos):
         if not isinstance(valor, tipo_esperado):
             return False, f"Tipo incompatible en {clave}: esperado {tipo_esperado}"
     return True, datos
+# --- TAAD v0.5.6: limites de profundidad y nodos en estructura JSON ---
+def validar_json_limites_estructura(datos, max_profundidad=8, max_nodos=500):
+    """Comprueba profundidad maxima y numero de nodos en estructuras JSON."""
+    nodos = 0
+    pila = [(datos, 0)]
+    while pila:
+        actual, prof = pila.pop()
+        if prof > max_profundidad:
+            return False, f"Profundidad excedida ({prof} > {max_profundidad})"
+        nodos += 1
+        if nodos > max_nodos:
+            return False, f"Numero de nodos excedido ({nodos} > {max_nodos})"
+        if isinstance(actual, dict):
+            for v in actual.values():
+                pila.append((v, prof + 1))
+        elif isinstance(actual, list):
+            for v in actual:
+                pila.append((v, prof + 1))
+    return True, {"nodos": nodos, "profundidad_max_permitida": max_profundidad}
