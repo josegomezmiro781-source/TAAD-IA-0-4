@@ -56,3 +56,11 @@ class TestAgplavixGuard(unittest.TestCase):
 
         r3 = self.guard.estabilizar(10.0)
         self.assertEqual(r3.estado, "OK")
+
+    def test_ventana_historial_y_saturacion_continua(self):
+        for v in (10.0, 20.0, 30.0, 40.0, 50.0, 90.0, 90.0):
+            res = self.guard.estabilizar(v)
+        self.assertEqual(res.estado, 'ESTABILIZADO')
+        self.assertTrue(res.saturado)
+        self.assertEqual(res.valor_salida, 50.0)
+        self.assertEqual(len(self.guard._historial), 5)
