@@ -84,3 +84,36 @@ def validar_ruta_objetivo(ruta_obj):
     if not p.exists():
         return False, f"Ruta inexistente: {p}"
     return True, p
+# --- TAAD v0.5.3: BOM, limite de tamano y comprobacion de enlace ---
+import json as _json
+from pathlib import Path as _Path
+
+def validar_json_robusto(ruta_json, max_bytes=1_048_576, campos_requeridos=()):
+    """Valida JSON UTF-8 (con o sin BOM) y tamano maximo sin reventar."""
+    p = _Path(ruta_json)
+    if p.is_symlink() and not p.exists():
+        return False, f"Enlace simbolico roto: {p}"
+    if not p.exists() or not p.is_file():
+        return False, f"JSON no encontrado: {p}"
+    try:
+        size = p.stat().st_size
+    except OSError as exc:
+        return False, f"Error leyendo metadatos ({p}): {exc}"
+    if size > max_bytes:
+        return False, f"JSON excede limite ({size} > {max_bytes} bytes): {p}"
+    try:
+        raw = p.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as exc:
+        return False, f"Error decodificando JSON ({p}): {exc}"
+    if not raw.strip():
+        return False, f"JSON vacio: {p}"
+    try:
+        data = _json.loads(raw)
+    except _json.JSONDecodeError as exc:
+        return False, f"JSON malformado en {p}: {exc.msg} (linea {exc.lineno})"
+    if not isinstance(data, dict):
+        return False, f"JSON raiz no es objeto en {p}"
+    faltan = [c for c in campos_requeridos if c not in data]
+    if faltan:
+        return False, f"Faltan campos en {p}: {', '.join(faltan)}"
+    return True, data
