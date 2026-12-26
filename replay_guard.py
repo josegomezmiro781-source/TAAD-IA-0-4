@@ -32,14 +32,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Verifica lotes auditados de trazas JSON.')
     parser.add_argument('directorios', nargs='+', help='Directorios de lotes a verificar')
     parser.add_argument('--prefijo', default='traza', help='Prefijo de archivos (por defecto: traza)')
+    parser.add_argument('--json', action='store_true', dest='como_json', help='Imprime el resultado en JSON')
     args = parser.parse_args(argv)
     resultados = verificar_lotes(args.directorios, prefijo=args.prefijo)
-    todo_ok = True
-    for ruta, ok in resultados.items():
-        estado = 'OK' if ok else 'FALLO'
-        print(f'{estado}: {ruta}')
-        if not ok:
-            todo_ok = False
+    todo_ok = all(resultados.values())
+    if args.como_json:
+        print(json.dumps({'ok': todo_ok, 'lotes': resultados}, ensure_ascii=False))
+    else:
+        for ruta, ok in resultados.items():
+            print(f"{'OK' if ok else 'FALLO'}: {ruta}")
     return 0 if todo_ok else 1
 
 if __name__ == '__main__':

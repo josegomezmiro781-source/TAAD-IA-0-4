@@ -1,6 +1,6 @@
 """test_replay_guard.py - Pruebas unitarias para replay_guard.py."""
+import contextlib, io, json, tempfile, unittest
 from pathlib import Path
-import tempfile, unittest
 from bundle_guard import exportar_lote_auditado
 from pipeline_guard import ReportePipeline
 from replay_guard import cargar_traza_json, main, reproducir_lote, verificar_lotes
@@ -33,7 +33,7 @@ class TestReplayGuard(unittest.TestCase):
             self.assertTrue(res[str(ok_dir)])
             self.assertFalse(res[str(bad_dir)])
 
-    def test_cli_main_codigos_salida(self):
+    def test_cli_main_codigos_salida_y_json(self):
         reportes = [ReportePipeline(5.0, 'OK', 'OK', False, 0, True, 'OK')]
         with tempfile.TemporaryDirectory() as tmp:
             ok_dir = Path(tmp) / 'lote_ok'
@@ -41,5 +41,15 @@ class TestReplayGuard(unittest.TestCase):
             exportar_lote_auditado(reportes, ok_dir)
             exportar_lote_auditado(reportes, bad_dir)
             (bad_dir / 'traza.csv').write_text('corrupto\n', encoding='utf-8')
-            self.assertEqual(main([str(ok_dir)]), 0)
-            self.assertEqual(main([str(ok_dir), str(bad_dir)]), 1)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_ok = main(['--json', str(ok_dir)])
+            data_ok = json.loads(buf.getvalue())
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue(data_ok['ok'])
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_bad = main(['--json', str(ok_dir), str(bad_dir)])
+            data_bad = json.loads(buf.getvalue())
+            self.assertEqual(rc_bad, 1)
+            self.assertFalse(data_bad['ok'])
