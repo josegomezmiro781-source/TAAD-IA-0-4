@@ -4,7 +4,8 @@ import sys
 
 REPO = Path(__file__).resolve().parent
 SUITES = [f"tests_v{i:03d}_guards.py" for i in range(52, 61)] + [
-    "tests_v062_esquema_real.py"
+    "tests_v062_esquema_real.py",
+    "tests_v064_limite_bytes.py",
 ]
 
 
@@ -37,7 +38,7 @@ def main() -> int:
         print(f"FAIL: ci_check.py (rc={ci.returncode}) -> {ci_out}")
         return ci.returncode or 1
 
-    print(f"SUITE_V052_V062: OK ({ci_out})")
+    print(f"SUITE_V052_V064: OK ({ci_out})")
     return 0
 
 
