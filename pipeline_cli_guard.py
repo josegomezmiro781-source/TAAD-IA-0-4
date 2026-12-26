@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--aplicar', action='store_true', help='Aplica el borrado en la poda')
     parser.add_argument('--sin-verificar-poda', action='store_true', help='Omite verificar ZIPs candidatos antes de podar')
     parser.add_argument('--prefijo', default='traza', help='Prefijo de archivos (por defecto: traza)')
+    parser.add_argument('--validar-esquema', action='store_true', help='Valida el esquema JSON del informe antes de salir')
     parser.add_argument('--json', action='store_true', dest='como_json', help='Imprime el informe en JSON')
     args = parser.parse_args(argv)
     res = ejecutar_ciclo_release(
@@ -58,12 +59,17 @@ def main(argv: list[str] | None = None) -> int:
         verificar_antes_de_podar=not args.sin_verificar_poda,
         prefijo=args.prefijo,
     )
+    esquema_ok = True
+    if args.validar_esquema:
+        esquema_ok, errores_esquema = validar_informe_ciclo(res)
+        res['esquema_ok'] = esquema_ok
+        res['errores_esquema'] = errores_esquema
     if args.como_json:
         print(json.dumps(res, ensure_ascii=False))
     else:
-        estado = 'OK' if res.get('ok') else 'FALLO'
-        print(f"{estado}: etapa={res.get('etapa')}")
-    return 0 if res.get('ok') else 1
+        estado = 'OK' if (res.get('ok') and esquema_ok) else 'FALLO'
+        print(f"{estado}: etapa={res.get('etapa')} esquema_ok={esquema_ok}")
+    return 0 if (res.get('ok') and esquema_ok) else 1
 
 if __name__ == '__main__':
     sys.exit(main())

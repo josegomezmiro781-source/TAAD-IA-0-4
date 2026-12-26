@@ -44,3 +44,19 @@ class TestPipelineCliGuard(unittest.TestCase):
             ok2, errores2 = validar_informe_ciclo(invalido)
             self.assertFalse(ok2)
             self.assertIn('falta:poda', errores2)
+
+    def test_cli_validar_esquema(self):
+        reportes = [ReportePipeline(5.0, 'OK', 'OK', False, 0, True, 'OK')]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            lote = base / 'lote'
+            exportar_lote_auditado(reportes, lote)
+            rel_dir = base / 'releases'
+            self.assertTrue(preparar_release(lote, rel_dir / 'rel_00.zip', regenerar_manifiesto=True)['ok'])
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = main([str(rel_dir / 'rel_00.zip'), str(rel_dir), '--conservar', '1', '--validar-esquema', '--json'])
+            data = json.loads(buf.getvalue())
+            self.assertEqual(rc, 0)
+            self.assertTrue(data['esquema_ok'])
+            self.assertEqual(data['errores_esquema'], [])
