@@ -198,3 +198,44 @@ def validar_json_claves_requeridas(datos, claves_requeridas):
     if faltan:
         return False, f"Faltan claves requeridas: {', '.join(faltan)}"
     return True, sorted(requeridas)
+# --- TAAD v0.6.0: guarda combinada de esquema JSON ---
+def validar_json_esquema_combinado(
+    payload,
+    claves_requeridas=(),
+    claves_permitidas=None,
+    max_bytes=65536,
+    max_profundidad=8,
+    max_nodos=500,
+):
+    """Valida tamano, parseo JSON si aplica, estructura, requeridas y permitidas."""
+    import json
+
+    if isinstance(payload, (bytes, str)):
+        ok, info = validar_json_tamano_bytes(payload, max_bytes=max_bytes)
+        if not ok:
+            return False, info
+        texto = payload.decode("utf-8") if isinstance(payload, bytes) else payload
+        try:
+            datos = json.loads(texto)
+        except Exception as exc:
+            return False, f"JSON invalido: {exc}"
+    else:
+        datos = payload
+
+    ok, info = validar_json_limites_estructura(
+        datos, max_profundidad=max_profundidad, max_nodos=max_nodos
+    )
+    if not ok:
+        return False, info
+
+    if claves_requeridas:
+        ok, info = validar_json_claves_requeridas(datos, claves_requeridas)
+        if not ok:
+            return False, info
+
+    if claves_permitidas is not None:
+        ok, info = validar_json_claves_permitidas(datos, claves_permitidas)
+        if not ok:
+            return False, info
+
+    return True, {"nodos": info if isinstance(info, int) else len(info), "validado": "v0.6.0"}
