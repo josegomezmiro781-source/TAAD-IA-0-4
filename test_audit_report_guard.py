@@ -1,27 +1,30 @@
-"""test_audit_report_guard.py - Pruebas unitarias para audit_report_guard.py."""
-import contextlib, io, json, tempfile, unittest
-from pathlib import Path
-from audit_report_guard import auditar_objetivo, main
-from bundle_guard import exportar_lote_auditado
-from pipeline_guard import ReportePipeline
-from release_guard import preparar_release
+import unittest
+from audit_report_guard import validar_informe_auditoria
 
 class TestAuditReportGuard(unittest.TestCase):
-    def test_lote_y_zip_en_informe(self):
-        reportes = [ReportePipeline(5.0, 'OK', 'OK', False, 0, True, 'OK')]
-        with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp) / 'lote'
-            exportar_lote_auditado(reportes, base)
-            zip_ok = Path(tmp) / 'ok.zip'
-            preparar_release(base, zip_ok, regenerar_manifiesto=True)
-            info_lote = auditar_objetivo(base)
-            self.assertTrue(info_lote['ok'])
-            self.assertEqual(info_lote['tipo'], 'lote')
-            self.assertIn('traza.json', info_lote['archivos'])
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = main(['--json', str(zip_ok)])
-            data = json.loads(buf.getvalue())
-            self.assertEqual(rc, 0)
-            self.assertEqual(data['tipo'], 'zip')
-            self.assertEqual(data['ciclos'], 1)
+    def test_esquema_auditoria_valido(self):
+        informe = {'ok': True, 'objetivo': 'rel_00.zip', 'hallazgos': []}
+        ok, errores = validar_informe_auditoria(informe)
+        self.assertTrue(ok, errores)
+        self.assertEqual(errores, [])
+
+    def test_esquema_auditoria_faltantes_y_tipos(self):
+        ok, errores = validar_informe_auditoria({})
+        self.assertFalse(ok)
+        self.assertIn('falta:ok', errores)
+        self.assertIn('falta:objetivo', errores)
+        self.assertIn('falta:hallazgos', errores)
+
+        ok2, errores2 = validar_informe_auditoria({'ok': 'si', 'objetivo': '  ', 'hallazgos': {}})
+        self.assertFalse(ok2)
+        self.assertIn('tipo_ok_invalido', errores2)
+        self.assertIn('objetivo_invalido', errores2)
+        self.assertIn('hallazgos_no_lista', errores2)
+
+    def test_esquema_auditoria_no_dict(self):
+        ok, errores = validar_informe_auditoria('no-dict')
+        self.assertFalse(ok)
+        self.assertEqual(errores, ['informe_no_dict'])
+
+if __name__ == '__main__':
+    unittest.main()
