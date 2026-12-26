@@ -67,3 +67,27 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
+
+CAMPOS_OBLIGATORIOS_CICLO = ('ok', 'etapa', 'verificacion', 'auditoria', 'poda')
+
+def validar_informe_ciclo(informe: object) -> tuple[bool, list[str]]:
+    if not isinstance(informe, dict):
+        return False, ['informe_no_dict']
+    faltantes = [c for c in CAMPOS_OBLIGATORIOS_CICLO if c not in informe]
+    if faltantes:
+        return False, [f'falta:{c}' for c in faltantes]
+    errores: list[str] = []
+    if not isinstance(informe.get('ok'), bool):
+        errores.append('tipo_ok_invalido')
+    if not isinstance(informe.get('etapa'), str) or not informe['etapa']:
+        errores.append('etapa_invalida')
+    for clave in ('verificacion', 'auditoria'):
+        if not isinstance(informe.get(clave), dict):
+            errores.append(f'{clave}_no_dict')
+    poda = informe.get('poda')
+    if informe.get('etapa') == 'verificar_zip':
+        if poda is not None:
+            errores.append('poda_debe_ser_none')
+    elif not isinstance(poda, dict):
+        errores.append('poda_no_dict')
+    return len(errores) == 0, errores
