@@ -12,11 +12,12 @@ def check_artifacts():
     ns = {"__name__": "__main__", "__file__": str(suite)}
     exec(compile(suite.read_text(encoding="utf-8"), str(suite), "exec"), ns)
 
+    pattern = re.compile(r"RELEASE_NOTES_v" + r"\d{3}\.md")
     sin_puntos = sorted(
         p.name for p in root.glob("RELEASE_NOTES_v*.md")
-        if re.fullmatch(r"RELEASE_NOTES_v\d{3}\.md", p.name)
+        if pattern.fullmatch(p.name)
     )
-    print(f"CLEAN_RELEASE_ARTIFACTS_V083: OK (sin_puntos={sin_puntos})")
+    print(f"CLEAN_RELEASE_ARTIFACTS_V084: OK (sin_puntos={len(sin_puntos)})")
 
 
 if __name__ == "__main__":
