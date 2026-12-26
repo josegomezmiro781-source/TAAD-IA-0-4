@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile, unittest
 from bundle_guard import exportar_lote_auditado
 from pipeline_guard import ReportePipeline
-from replay_guard import cargar_traza_json, reproducir_lote, verificar_lotes
+from replay_guard import cargar_traza_json, main, reproducir_lote, verificar_lotes
 
 class TestReplayGuard(unittest.TestCase):
     def test_reproducir_lote_valido_y_alterado(self):
@@ -32,3 +32,14 @@ class TestReplayGuard(unittest.TestCase):
             res = verificar_lotes([ok_dir, bad_dir])
             self.assertTrue(res[str(ok_dir)])
             self.assertFalse(res[str(bad_dir)])
+
+    def test_cli_main_codigos_salida(self):
+        reportes = [ReportePipeline(5.0, 'OK', 'OK', False, 0, True, 'OK')]
+        with tempfile.TemporaryDirectory() as tmp:
+            ok_dir = Path(tmp) / 'lote_ok'
+            bad_dir = Path(tmp) / 'lote_bad'
+            exportar_lote_auditado(reportes, ok_dir)
+            exportar_lote_auditado(reportes, bad_dir)
+            (bad_dir / 'traza.csv').write_text('corrupto\n', encoding='utf-8')
+            self.assertEqual(main([str(ok_dir)]), 0)
+            self.assertEqual(main([str(ok_dir), str(bad_dir)]), 1)

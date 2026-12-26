@@ -1,5 +1,7 @@
 """replay_guard.py - Reproducción determinista de trazas JSON (Python 3 puro)."""
+import argparse
 import json
+import sys
 from pathlib import Path
 from bundle_guard import verificar_lote_auditado
 from pipeline_guard import ReportePipeline
@@ -25,3 +27,20 @@ def verificar_lotes(directorios: list[str | Path], prefijo: str = 'traza') -> di
             valido = False
         resultados[str(base)] = valido
     return resultados
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description='Verifica lotes auditados de trazas JSON.')
+    parser.add_argument('directorios', nargs='+', help='Directorios de lotes a verificar')
+    parser.add_argument('--prefijo', default='traza', help='Prefijo de archivos (por defecto: traza)')
+    args = parser.parse_args(argv)
+    resultados = verificar_lotes(args.directorios, prefijo=args.prefijo)
+    todo_ok = True
+    for ruta, ok in resultados.items():
+        estado = 'OK' if ok else 'FALLO'
+        print(f'{estado}: {ruta}')
+        if not ok:
+            todo_ok = False
+    return 0 if todo_ok else 1
+
+if __name__ == '__main__':
+    sys.exit(main())
