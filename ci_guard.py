@@ -164,3 +164,17 @@ def validar_json_limites_estructura(datos, max_profundidad=8, max_nodos=500):
             for v in actual:
                 pila.append((v, prof + 1))
     return True, {"nodos": nodos, "profundidad_max_permitida": max_profundidad}
+# --- TAAD v0.5.7: limite de tamano en bytes para payloads JSON ---
+def validar_json_tamano_bytes(payload, max_bytes=65536):
+    """Comprueba que el payload en bytes/str no excede max_bytes."""
+    if isinstance(payload, bytes):
+        size = len(payload)
+    elif isinstance(payload, str):
+        size = len(payload.encode("utf-8"))
+    else:
+        return False, "Payload no es bytes ni str"
+    if size == 0:
+        return False, "Payload vacio"
+    if size > max_bytes:
+        return False, f"Tamano excedido ({size} > {max_bytes} bytes)"
+    return True, size
