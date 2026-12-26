@@ -20,3 +20,14 @@ PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python3 -B ci_guard.py . --json
 python3 -B audit_report_guard.py release.zip --json
 python3 -B prune_guard.py ./releases --conservar 3 --verificar-antes-de-podar --json
 ```
+
+## Corte v0.4.1
+
+- **Etiqueta y release:** `v0.4.1` sobre `884ba4c`.
+- **Validación de esquema:** `validar_informe_ciclo(informe)` en `pipeline_cli_guard.py` comprueba `ok`, `etapa`, `verificacion`, `auditoria` y `poda`.
+- **Uso CLI:**
+  ```bash
+  python3 -B pipeline_cli_guard.py <zip_actual> <dir_releases> --conservar 3 --validar-esquema --json
+  ```
+- **Salida JSON adicional con `--validar-esquema`:** incluye `esquema_ok` (`bool`) y `errores_esquema` (`list[str]`).
+- **CI local:** 38 pruebas unitarias en verde con `python3 -B ci_guard.py /content/TAAD-IA-0-4 --json` y cero residuos.
