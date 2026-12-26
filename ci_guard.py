@@ -188,3 +188,13 @@ def validar_json_claves_permitidas(datos, claves_permitidas):
     if extras:
         return False, f"Claves no permitidas: {', '.join(extras)}"
     return True, sorted(datos.keys())
+# --- TAAD v0.5.9: claves requeridas en objeto JSON ---
+def validar_json_claves_requeridas(datos, claves_requeridas):
+    """Comprueba que datos es dict y contiene todas las claves obligatorias."""
+    if not isinstance(datos, dict):
+        return False, "Payload no es un objeto JSON"
+    requeridas = set(claves_requeridas)
+    faltan = sorted(requeridas - set(datos.keys()))
+    if faltan:
+        return False, f"Faltan claves requeridas: {', '.join(faltan)}"
+    return True, sorted(requeridas)
