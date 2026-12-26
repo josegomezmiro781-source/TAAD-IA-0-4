@@ -24,3 +24,4 @@ python3 -m unittest discover -v
 - **`run_demos.py`:** ejecuta `demo_agplavix.py` y `demo_pipeline.py` en lote y permite exportar trazas JSON/CSV.
 - **`summary_guard.py`:** calcula resúmenes deterministas (`ResumenPipeline`) sobre secuencias de `ReportePipeline`.
 - **`test_stress_pipeline.py`:** pruebas de racha de saturación, rearme encadenado e integridad JSON/CSV.
+- **`policy_guard.py`:** perfiles de política (`ESTRICTO`, `ESTANDAR`, `TOLERANTE`) para instanciar `PipelineGuard`.
