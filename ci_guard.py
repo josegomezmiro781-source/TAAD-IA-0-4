@@ -178,3 +178,13 @@ def validar_json_tamano_bytes(payload, max_bytes=65536):
     if size > max_bytes:
         return False, f"Tamano excedido ({size} > {max_bytes} bytes)"
     return True, size
+# --- TAAD v0.5.8: lista blanca de claves en objeto JSON ---
+def validar_json_claves_permitidas(datos, claves_permitidas):
+    """Comprueba que datos es dict y no contiene claves fuera de la lista blanca."""
+    if not isinstance(datos, dict):
+        return False, "Payload no es un objeto JSON"
+    permitidas = set(claves_permitidas)
+    extras = sorted(set(datos.keys()) - permitidas)
+    if extras:
+        return False, f"Claves no permitidas: {', '.join(extras)}"
+    return True, sorted(datos.keys())
