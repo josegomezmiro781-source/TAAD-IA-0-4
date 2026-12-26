@@ -38,3 +38,11 @@ python3 -B prune_guard.py ./releases --conservar 3 --verificar-antes-de-podar --
 - **Validación de auditoría:** `validar_informe_auditoria(informe)` en `audit_report_guard.py` comprueba `ok`, `objetivo` y `hallazgos` con tipos estrictos.
 - **Pruebas unitarias:** `test_audit_report_guard.py` integrado en el descubrimiento de `ci_guard.py`.
 - **CI local:** 40 pruebas en verde con `python3 -B ci_guard.py /content/TAAD-IA-0-4 --json` y cero residuos.
+
+## Novedades v0.5.0
+
+- **`schema_guard.py`**: helper compartido `validar_campos_json` y `SchemaGuard` con `ValidacionEsquema` (`valido`, `motivo`, `TIPO_INVALIDO`), manteniendo compatibilidad con `pipeline_guard.py`.
+- **`audit_report_guard.py`**: reutiliza `validar_campos_json` conservando CLI, `auditar_objetivo` y los códigos de error esperados (`falta:*`, `objetivo_invalido`, `hallazgos_no_lista`).
+- **Rutas de pruebas**: `test_run_demos.py` y `test_ci_check.py` resuelven contra `REPO_DIR` en lugar de rutas absolutas fijadas a `/content`.
+- **Verificación**: 45/45 pruebas en `unittest` (`RC: 0`), demos en `RC: 0` y `ci_guard.py` en `RC: 0` sin residuos.
+- **Workflow CI pendiente**: subir `/content/ci.yml.bak` a `.github/workflows/ci.yml` desde la interfaz web de GitHub o con un token que incluya el permiso `workflow`.
