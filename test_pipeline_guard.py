@@ -23,3 +23,12 @@ class TestPipelineGuard(unittest.TestCase):
         self.assertTrue(r.saturado)
         self.assertEqual(r.estado_agplavix, 'PROTEGIDO')
         self.assertEqual(r.valor_salida, 10.0)
+
+    def test_esquema_invalido_en_pipeline(self):
+        self.pipe.procesar(12.0)
+        r = self.pipe.procesar('fuera_de_tipo')
+        self.assertFalse(r.esquema_valido)
+        self.assertEqual(r.motivo_esquema, 'TIPO_INVALIDO')
+        self.assertTrue(r.saturado)
+        self.assertEqual(r.estado_agplavix, 'PROTEGIDO')
+        self.assertEqual(r.valor_salida, 10.0)
