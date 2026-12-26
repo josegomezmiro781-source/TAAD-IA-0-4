@@ -31,3 +31,10 @@ python3 -B prune_guard.py ./releases --conservar 3 --verificar-antes-de-podar --
   ```
 - **Salida JSON adicional con `--validar-esquema`:** incluye `esquema_ok` (`bool`) y `errores_esquema` (`list[str]`).
 - **CI local:** 38 pruebas unitarias en verde con `python3 -B ci_guard.py /content/TAAD-IA-0-4 --json` y cero residuos.
+
+## Corte v0.4.2
+
+- **Etiqueta y release:** `v0.4.2` sobre `6127604`.
+- **Validación de auditoría:** `validar_informe_auditoria(informe)` en `audit_report_guard.py` comprueba `ok`, `objetivo` y `hallazgos` con tipos estrictos.
+- **Pruebas unitarias:** `test_audit_report_guard.py` integrado en el descubrimiento de `ci_guard.py`.
+- **CI local:** 40 pruebas en verde con `python3 -B ci_guard.py /content/TAAD-IA-0-4 --json` y cero residuos.
