@@ -49,3 +49,21 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
+
+CAMPOS_OBLIGATORIOS_AUDITORIA = ('ok', 'objetivo', 'hallazgos')
+
+def validar_informe_auditoria(informe: object) -> tuple[bool, list[str]]:
+    if not isinstance(informe, dict):
+        return False, ['informe_no_dict']
+    faltantes = [c for c in CAMPOS_OBLIGATORIOS_AUDITORIA if c not in informe]
+    if faltantes:
+        return False, [f'falta:{c}' for c in faltantes]
+    errores: list[str] = []
+    if not isinstance(informe.get('ok'), bool):
+        errores.append('tipo_ok_invalido')
+    if not isinstance(informe.get('objetivo'), str) or not informe['objetivo'].strip():
+        errores.append('objetivo_invalido')
+    hallazgos = informe.get('hallazgos')
+    if not isinstance(hallazgos, list):
+        errores.append('hallazgos_no_lista')
+    return len(errores) == 0, errores
