@@ -27,3 +27,4 @@ python3 -m unittest discover -v
 - **`policy_guard.py`:** perfiles de política (`ESTRICTO`, `ESTANDAR`, `TOLERANTE`) para instanciar `PipelineGuard`.
 - **`audit_guard.py`:** calcula y verifica huellas SHA-256 para trazas y reportes exportados.
 - **`bundle_guard.py`:** exporta JSON, CSV y `manifest.json` en un paso y verifica la integridad del lote.
+- **`ci_check.py`:** ejecuta guards, demos, estrés y verificación de lotes en un comando.
