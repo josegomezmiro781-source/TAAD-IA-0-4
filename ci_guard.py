@@ -131,3 +131,17 @@ def validar_ruta_contenida(ruta_objetivo, base_dir):
     if not objetivo.exists():
         return False, f"Ruta inexistente tras resolver: {objetivo}"
     return True, objetivo
+# --- TAAD v0.5.5: validacion de tipos minima en diccionario ---
+def validar_json_esquema_minimo(datos, esquema_tipos):
+    """Comprueba que datos es dict y cada clave cumple el tipo esperado."""
+    if not isinstance(datos, dict):
+        return False, "Payload no es un objeto JSON"
+    for clave, tipo_esperado in esquema_tipos.items():
+        if clave not in datos:
+            return False, f"Falta clave requerida: {clave}"
+        valor = datos[clave]
+        if isinstance(valor, bool) and tipo_esperado is not bool:
+            return False, f"Tipo incompatible en {clave}: bool no permitido"
+        if not isinstance(valor, tipo_esperado):
+            return False, f"Tipo incompatible en {clave}: esperado {tipo_esperado}"
+    return True, datos
