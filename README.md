@@ -21,3 +21,4 @@ python3 demo_agplavix.py
 python3 -m unittest discover -v
 ```
 - **`schema_guard.py`:** valida tipos (`bool` excluido), finitud y rangos antes del pipeline (`ReporteEsquema`).
+- **`run_demos.py`:** ejecuta `demo_agplavix.py` y `demo_pipeline.py` en lote y permite exportar trazas JSON/CSV.
