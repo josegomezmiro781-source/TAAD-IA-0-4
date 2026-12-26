@@ -98,8 +98,3 @@ def validar_informe_ciclo(informe: object) -> tuple[bool, list[str]]:
     elif not isinstance(poda, dict):
         errores.append('poda_no_dict')
     return len(errores) == 0, errores
-
-def validar_payload_cli(payload: object, obligatorios: tuple[str, ...] = ()) -> tuple[bool, list[str]]:
-    if obligatorios:
-        return validar_campos_json(payload, obligatorios)
-    return (isinstance(payload, dict), [] if isinstance(payload, dict) else ['payload_no_dict'])
