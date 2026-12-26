@@ -52,3 +52,35 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == '__main__':
     sys.exit(main())
+# --- TAAD v0.5.2: helpers seguros para JSON y rutas ---
+import json as _json
+from pathlib import Path as _Path
+
+def validar_campos_json_seguro(ruta_json, campos_requeridos=()):
+    """Lee y valida un JSON sin reventar con JSONDecodeError ni rutas inválidas."""
+    p = _Path(ruta_json)
+    if not p.exists() or not p.is_file():
+        return False, f"JSON no encontrado: {p}"
+    try:
+        raw = p.read_text(encoding="utf-8")
+    except OSError as exc:
+        return False, f"Error leyendo JSON ({p}): {exc}"
+    if not raw.strip():
+        return False, f"JSON vacío: {p}"
+    try:
+        data = _json.loads(raw)
+    except _json.JSONDecodeError as exc:
+        return False, f"JSON malformado en {p}: {exc.msg} (línea {exc.lineno})"
+    if not isinstance(data, dict):
+        return False, f"JSON raíz no es objeto en {p}"
+    faltan = [c for c in campos_requeridos if c not in data]
+    if faltan:
+        return False, f"Faltan campos en {p}: {', '.join(faltan)}"
+    return True, data
+
+def validar_ruta_objetivo(ruta_obj):
+    """Comprueba que el directorio o archivo objetivo existe antes de escanear."""
+    p = _Path(ruta_obj)
+    if not p.exists():
+        return False, f"Ruta inexistente: {p}"
+    return True, p
