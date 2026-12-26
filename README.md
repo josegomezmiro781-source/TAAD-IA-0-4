@@ -25,3 +25,4 @@ python3 -m unittest discover -v
 - **`summary_guard.py`:** calcula resúmenes deterministas (`ResumenPipeline`) sobre secuencias de `ReportePipeline`.
 - **`test_stress_pipeline.py`:** pruebas de racha de saturación, rearme encadenado e integridad JSON/CSV.
 - **`policy_guard.py`:** perfiles de política (`ESTRICTO`, `ESTANDAR`, `TOLERANTE`) para instanciar `PipelineGuard`.
+- **`audit_guard.py`:** calcula y verifica huellas SHA-256 para trazas y reportes exportados.
