@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 *.bak.jsonl
 *.bak.*.jsonl
+reportes_banco.jsonl
