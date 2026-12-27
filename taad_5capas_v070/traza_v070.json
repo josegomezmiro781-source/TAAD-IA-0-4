@@ -1,0 +1,95 @@
+{
+  "pasos": 6,
+  "traza": [
+    {
+      "paso": 0,
+      "cmd": 0.0,
+      "freno": 0.0,
+      "valor": 0.08,
+      "regimen": "normal",
+      "saturado": false,
+      "capas_ok": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "paso": 1,
+      "cmd": 1.0,
+      "freno": 0.5,
+      "valor": 0.16,
+      "regimen": "normal",
+      "saturado": false,
+      "capas_ok": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "paso": 2,
+      "cmd": 1.0,
+      "freno": 0.5,
+      "valor": 0.24,
+      "regimen": "normal",
+      "saturado": false,
+      "capas_ok": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "paso": 3,
+      "cmd": 1.0,
+      "freno": 0.5,
+      "valor": 0.32,
+      "regimen": "normal",
+      "saturado": false,
+      "capas_ok": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "paso": 4,
+      "cmd": 1.0,
+      "freno": 0.5,
+      "valor": 0.4,
+      "regimen": "degradado",
+      "saturado": false,
+      "capas_ok": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "paso": 5,
+      "cmd": 0.5,
+      "freno": 0.25,
+      "valor": 0.44,
+      "regimen": "degradado",
+      "saturado": false,
+      "capas_ok": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}
