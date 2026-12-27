@@ -36,3 +36,21 @@ class ReporteGuard:
             return []
         lineas = self.ruta.read_text(encoding="utf-8").splitlines()
         return [json.loads(x) for x in lineas[-limite:] if x.strip()]
+
+    def validar_jsonl(self) -> dict[str, int]:
+        if not self.ruta.exists():
+            return {"total": 0, "validos": 0, "corruptos": 0}
+        validos = 0
+        corruptos = 0
+        for linea in self.ruta.read_text(encoding="utf-8").splitlines():
+            if not linea.strip():
+                continue
+            try:
+                obj = json.loads(linea)
+                if isinstance(obj, dict) and {"estado", "ok", "total"} <= set(obj.keys()):
+                    validos += 1
+                else:
+                    corruptos += 1
+            except json.JSONDecodeError:
+                corruptos += 1
+        return {"total": validos + corruptos, "validos": validos, "corruptos": corruptos}
