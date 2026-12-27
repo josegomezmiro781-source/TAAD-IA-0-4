@@ -1,4 +1,5 @@
 from __future__ import annotations
+import json
 import importlib, io, sys, time
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -50,7 +51,13 @@ def correr_banco(
     guard = mod_rep.ReporteGuard(ruta_reporte)
     previo = guard.validar_jsonl()
     print(f"Historial previo: {previo['validos']}/{previo['total']} válidos, {previo['corruptos']} corruptos")
-    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms, "peor_pieza": max(resultados_detalle, key=lambda r: float(r.get("ms", 0.0)), default={}).get("pieza")})
+    _ruta_r = Path(ruta_reporte) if "ruta_reporte" in locals() and ruta_reporte else (base / "reportes_banco.jsonl")
+    _prev_ls = [x for x in _ruta_r.read_text(encoding="utf-8").splitlines() if x.strip()] if _ruta_r.exists() else []
+    _prev_ms = json.loads(_prev_ls[-1]).get("latencia_media_ms") if _prev_ls else None
+    _media_actual = round(sum(float(r.get("ms", 0.0)) for r in resultados_detalle) / max(len(resultados_detalle), 1), 3)
+    _delta_ms = round(_media_actual - float(_prev_ms), 3) if _prev_ms is not None else None
+    _peor_pieza = max(resultados_detalle, key=lambda r: float(r.get("ms", 0.0)), default={}).get("pieza")
+    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms, "peor_pieza": _peor_pieza, "delta_media_ms": _delta_ms})
     if umbral_ms is not None:
         lentas = [r["pieza"] for r in resultados_detalle if float(r.get("ms", 0.0)) > umbral_ms]
         if lentas:
