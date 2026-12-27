@@ -72,7 +72,10 @@ def correr_banco(
     _prev_medias = [json.loads(x).get("latencia_media_ms") for x in (_prev_ls[-4:] if "_prev_ls" in locals() else [])]
     _prev_medias = [float(m) for m in _prev_medias if m is not None]
     _media_5_ms = round(sum(_prev_medias + [_media_meta]) / max(len(_prev_medias) + 1, 1), 3)
-    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms, "peor_pieza": _peor_pieza, "delta_media_ms": _delta_ms, "racha_subida": _racha_subida, "racha_subida_n": _racha_subida_n, "alerta_umbral": _alerta_umbral, "media_5_ms": _media_5_ms})
+    _prev_medias_10 = [json.loads(x).get("latencia_media_ms") for x in (_prev_ls[-9:] if "_prev_ls" in locals() else [])]
+    _prev_medias_10 = [float(m) for m in _prev_medias_10 if m is not None]
+    _media_10_ms = round(sum(_prev_medias_10 + [_media_meta]) / max(len(_prev_medias_10) + 1, 1), 3)
+    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms, "peor_pieza": _peor_pieza, "delta_media_ms": _delta_ms, "racha_subida": _racha_subida, "racha_subida_n": _racha_subida_n, "alerta_umbral": _alerta_umbral, "media_5_ms": _media_5_ms, "media_10_ms": _media_10_ms})
     if umbral_ms is not None:
         lentas = [r["pieza"] for r in resultados_detalle if float(r.get("ms", 0.0)) > umbral_ms]
         if lentas:
