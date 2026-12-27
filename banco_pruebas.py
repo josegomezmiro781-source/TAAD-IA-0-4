@@ -67,7 +67,9 @@ def correr_banco(
         else:
             break
     _racha_subida_n = (_racha_prev + 1) if (_delta_ms is not None and float(_delta_ms) > 0) else 0
-    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms, "peor_pieza": _peor_pieza, "delta_media_ms": _delta_ms, "racha_subida": _racha_subida, "racha_subida_n": _racha_subida_n})
+    _media_meta = round(sum(float(r.get("ms", 0.0)) for r in resultados_detalle) / max(len(resultados_detalle), 1), 3)
+    _alerta_umbral = bool(umbral_ms is not None and _media_meta >= float(umbral_ms))
+    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms, "peor_pieza": _peor_pieza, "delta_media_ms": _delta_ms, "racha_subida": _racha_subida, "racha_subida_n": _racha_subida_n, "alerta_umbral": _alerta_umbral})
     if umbral_ms is not None:
         lentas = [r["pieza"] for r in resultados_detalle if float(r.get("ms", 0.0)) > umbral_ms]
         if lentas:
