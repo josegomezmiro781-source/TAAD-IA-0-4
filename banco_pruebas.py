@@ -74,6 +74,13 @@ def correr_banco(
             _prev = _json.loads(_ls[-2]).get("latencia_media_ms")
             if _prev is not None:
                 print(f"Delta media: {float(reg.get('latencia_media_ms', 0.0)) - float(_prev):+.3f} ms")
+                try:
+                    _deltas = [json.loads(x).get("meta", {}).get("delta_media_ms") for x in _ls[-2:]] if "_ls" in locals() else []
+                    if len(_deltas) == 2 and all(d is not None and float(d) > 0 for d in _deltas):
+                        print("AVISO: Racha subida de latencia media (2 corridas)")
+                except Exception:
+                    pass
+
     except Exception:
         pass
 
