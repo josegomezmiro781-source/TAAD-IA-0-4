@@ -172,3 +172,29 @@ def autoprueba() -> None:
         ruta.open("a", encoding="utf-8").write("{corrupto\n")
         res = guard.validar_jsonl()
         assert res == {"total": 2, "validos": 1, "corruptos": 1}, res
+
+def _parsear_args(argv: list[str] | None = None) -> Any:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Banco de pruebas TAAD-IA-0-4")
+    parser.add_argument("--carpeta", type=Path, default=CARPETA_DEFECTO)
+    parser.add_argument("--piezas", nargs="+", default=list(PIEZAS_DEFECTO))
+    parser.add_argument("--ruta-reporte", type=Path, default=RUTA_REPORTE_DEFECTO)
+    parser.add_argument("--umbral-ms", type=float, default=None)
+    parser.add_argument("--detalle", action="store_true")
+    return parser.parse_args(argv)
+
+
+def _main(argv: list[str] | None = None) -> int:
+    args = _parsear_args(argv)
+    return correr_banco(
+        carpeta=args.carpeta,
+        piezas=list(args.piezas),
+        mostrar_detalle=bool(args.detalle),
+        ruta_reporte=args.ruta_reporte,
+        umbral_ms=args.umbral_ms,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())
