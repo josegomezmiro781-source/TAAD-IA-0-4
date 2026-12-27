@@ -138,9 +138,13 @@ def correr_banco(
         pass
 
 
-    return 0 if ok_count == total else 1
-
-
+    if ok_count != total:
+        return 1
+    if '_alerta_umbral' in locals() and bool(_alerta_umbral):
+        return 2
+    if '_corruptas' in locals() and int(_corruptas) > 0:
+        return 3
+    return 0
 def autoprueba() -> None:
     from reporte_guard import ReporteGuard
     with tempfile.TemporaryDirectory() as tmp:
