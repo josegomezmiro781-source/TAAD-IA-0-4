@@ -24,6 +24,10 @@ class ReporteGuard:
             "ok": ok,
             "total": total,
             "resultados": resultados,
+            "latencia_media_ms": round(
+                sum(float(r.get("ms", 0.0)) for r in resultados) / len(resultados),
+                3,
+            ) if resultados else 0.0,
             "meta": meta or {},
         }
         self.ruta.parent.mkdir(parents=True, exist_ok=True)
