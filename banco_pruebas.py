@@ -93,6 +93,8 @@ def correr_banco(
             if _prev is not None:
                 print(f"Delta media: {float(reg.get('latencia_media_ms', 0.0)) - float(_prev):+.3f} ms")
                 if "_media_5_ms" in locals(): print(f"Media 5 corridas: {_media_5_ms:.3f} ms")
+                if "_media_10_ms" in locals(): print(f"Media 10 corridas: {_media_10_ms:.3f} ms")
+
 
                 try:
                     _deltas = [json.loads(x).get("meta", {}).get("delta_media_ms") for x in _ls[-2:]] if "_ls" in locals() else []
