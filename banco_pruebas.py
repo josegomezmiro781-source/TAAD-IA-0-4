@@ -52,6 +52,7 @@ def correr_banco(
     print(f"Historial previo: {previo['validos']}/{previo['total']} válidos, {previo['corruptos']} corruptos")
     reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas)})
     print(f"Reporte guardado: {ruta_reporte} ({reg['estado']})")
+    print(f"Latencia media: {reg.get('latencia_media_ms', 0.0)} ms")
     return 0 if ok_count == total else 1
 
 
