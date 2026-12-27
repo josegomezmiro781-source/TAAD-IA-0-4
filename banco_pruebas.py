@@ -57,6 +57,9 @@ def correr_banco(
             print(f"AVISO latencia > {umbral_ms} ms: {lentas}")
     print(f"Reporte guardado: {ruta_reporte} ({reg['estado']})")
     print(f"Latencia media: {reg.get('latencia_media_ms', 0.0)} ms")
+    peor = max(resultados_detalle, key=lambda r: float(r.get("ms", 0.0)), default={})
+    print(f"Peor pieza: {peor.get('pieza')} ({peor.get('ms')} ms)")
+
     return 0 if ok_count == total else 1
 
 
