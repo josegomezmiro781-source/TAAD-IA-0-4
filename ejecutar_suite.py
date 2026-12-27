@@ -31,6 +31,33 @@ def _validar_ast_repo(repo: Path) -> dict[str, Any]:
     }
 
 
+def _validar_historial_jsonl(repo: Path, max_corruptos: int = 0) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    ruta = repo / "reportes_banco.jsonl"
+    if not ruta.exists():
+        return {"paso": "historial_jsonl", "rc": 0, "ok": True, "ms": 0.0, "salida": "sin historial"}
+    res = subprocess.run(
+        [sys.executable, str(repo / "resumen_jsonl.py"), "--ruta", str(ruta), "--json"],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    try:
+        info = json.loads(res.stdout.strip().splitlines()[-1])
+    except Exception:
+        return {"paso": "historial_jsonl", "rc": 3, "ok": False, "ms": ms, "salida": "JSONL ilegible"}
+    corruptos = int(info.get("corruptos", 0))
+    ok = corruptos <= max_corruptos
+    return {
+        "paso": "historial_jsonl",
+        "rc": 0 if ok else 3,
+        "ok": ok,
+        "ms": ms,
+        "salida": f"{info.get('validos', 0)}/{info.get('total', 0)} validos, {corruptos} corruptos",
+    }
+
+
 def _paso(nombre: str, cmd: list[str]) -> dict[str, Any]:
     t0 = time.perf_counter()
     res = subprocess.run(cmd, text=True, capture_output=True, check=False)
@@ -50,6 +77,7 @@ def correr_suite(repo: Path = REPO, salida_json: bool = False) -> int:
         _paso("autoprueba_banco", [sys.executable, "-c", "import sys; sys.path.insert(0, '.'); import banco_pruebas; banco_pruebas.autoprueba(); print('AUTOPRUEBA OK')"]),
         _paso("cli_humo", [sys.executable, str(repo / "test_cli_humo.py")]),
         _paso("jsonl_ops", [sys.executable, str(repo / "test_jsonl_ops.py")]),
+        _validar_historial_jsonl(repo),
     ]
     todo_ok = all(p["ok"] for p in pasos)
     rc = 0 if todo_ok else 1
