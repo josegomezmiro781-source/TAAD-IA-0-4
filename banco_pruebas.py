@@ -1,0 +1,52 @@
+from __future__ import annotations
+import importlib, io, sys, time
+from contextlib import redirect_stdout
+from pathlib import Path
+from typing import Any
+
+CARPETA_DEFECTO = Path("/content/TAAD-IA-0-4")
+RUTA_REPORTE_DEFECTO = CARPETA_DEFECTO / "reportes_banco.jsonl"
+PIEZAS = ["senal_guard", "log_guard", "config_guard"]
+
+def correr_banco(
+    carpeta: Path = CARPETA_DEFECTO,
+    piezas: list[str] = PIEZAS,
+    mostrar_detalle: bool = False,
+    ruta_reporte: Path = RUTA_REPORTE_DEFECTO,
+) -> int:
+    base = carpeta if carpeta.is_dir() else Path.cwd()
+    if str(base) not in sys.path:
+        sys.path.insert(0, str(base))
+
+    ok_count = 0
+    resultados_detalle: list[dict[str, Any]] = []
+    print("=== RESUMEN FERRETERÍA ===")
+
+    for nombre in piezas:
+        t0 = time.perf_counter()
+        buf = io.StringIO()
+        try:
+            mod = importlib.reload(sys.modules[nombre]) if nombre in sys.modules else importlib.import_module(nombre)
+            fn = getattr(mod, "autoprueba", None)
+            if not callable(fn):
+                raise AttributeError("sin función autoprueba()")
+            with redirect_stdout(buf):
+                fn()
+            ms = round((time.perf_counter() - t0) * 1000, 2)
+            ok_count += 1
+            resultados_detalle.append({"pieza": nombre, "ok": True, "ms": ms, "info": "OK"})
+            print(f"[PASA ] {nombre:<15} {ms:6.1f} ms  OK")
+        except Exception as exc:
+            ms = round((time.perf_counter() - t0) * 1000, 2)
+            info = f"{type(exc).__name__}: {exc}"
+            resultados_detalle.append({"pieza": nombre, "ok": False, "ms": ms, "info": info})
+            print(f"[FALLA] {nombre:<15} {ms:6.1f} ms  {info}")
+
+    total = len(piezas)
+    print(f"Total: {ok_count}/{total} piezas correctas")
+
+    mod_rep = importlib.reload(sys.modules["reporte_guard"]) if "reporte_guard" in sys.modules else importlib.import_module("reporte_guard")
+    guard = mod_rep.ReporteGuard(ruta_reporte)
+    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas)})
+    print(f"Reporte guardado: {ruta_reporte} ({reg['estado']})")
+    return 0 if ok_count == total else 1
