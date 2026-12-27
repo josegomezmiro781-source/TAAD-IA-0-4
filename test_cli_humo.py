@@ -31,16 +31,17 @@ def _ejecutar_cli(*args: str) -> subprocess.CompletedProcess[str]:
 def main() -> None:
     assert BANCO.exists(), f"No existe {BANCO}"
 
-    # 1. Código 0 + --json
+    # 1. Código 0 + --json + tolerancia de delta
     with tempfile.TemporaryDirectory() as tmp:
         tdir = Path(tmp)
         _copiar_piezas(tdir)
-        res = _ejecutar_cli("--carpeta", str(tdir), "--umbral-ms", "50.0", "--json")
+        res = _ejecutar_cli("--carpeta", str(tdir), "--umbral-ms", "50.0", "--tolerancia-delta-ms", "0.05", "--json")
         assert res.returncode == 0, f"rc0={res.returncode} stderr={res.stderr}"
         payload = json.loads(res.stdout.strip().splitlines()[-1])
         assert payload["rc"] == 0
         assert payload["estado"] == "PASA"
         assert payload["total"] == 3
+        assert payload["tolerancia_delta_ms"] == 0.05
 
     # 2. Código 1 (pieza inexistente)
     with tempfile.TemporaryDirectory() as tmp:
@@ -73,7 +74,7 @@ def main() -> None:
         assert payload["rc"] == 3
         assert payload["integridad_historial"]["corruptos"] >= 1
 
-    print("CLI HUMO OK: 0, 1, 2, 3 + --json")
+    print("CLI HUMO OK: 0, 1, 2, 3 + --json + tol")
 
 
 if __name__ == "__main__":
