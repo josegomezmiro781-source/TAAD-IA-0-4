@@ -29,6 +29,7 @@ class ReporteGuard:
         self.ruta.parent.mkdir(parents=True, exist_ok=True)
         with self.ruta.open("a", encoding="utf-8") as f:
             f.write(json.dumps(reg, ensure_ascii=False) + "\n")
+        self.recortar_lineas()
         return reg
 
     def leer_ultimos(self, limite: int = 10) -> list[dict[str, Any]]:
