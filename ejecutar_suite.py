@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import subprocess
 import sys
@@ -9,6 +10,25 @@ from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parent
+
+
+def _validar_ast_repo(repo: Path) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    archivos = sorted(repo.glob("*.py"))
+    errores: list[str] = []
+    for p in archivos:
+        try:
+            ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+        except Exception as exc:
+            errores.append(f"{p.name}: {exc}")
+    ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    return {
+        "paso": "ast_repo",
+        "rc": 0 if not errores else 1,
+        "ok": not errores,
+        "ms": ms,
+        "salida": f"AST OK ({len(archivos)} archivos)" if not errores else "; ".join(errores),
+    }
 
 
 def _paso(nombre: str, cmd: list[str]) -> dict[str, Any]:
@@ -26,6 +46,7 @@ def _paso(nombre: str, cmd: list[str]) -> dict[str, Any]:
 
 def correr_suite(repo: Path = REPO, salida_json: bool = False) -> int:
     pasos = [
+        _validar_ast_repo(repo),
         _paso("autoprueba_banco", [sys.executable, "-c", "import sys; sys.path.insert(0, '.'); import banco_pruebas; banco_pruebas.autoprueba(); print('AUTOPRUEBA OK')"]),
         _paso("cli_humo", [sys.executable, str(repo / "test_cli_humo.py")]),
         _paso("jsonl_ops", [sys.executable, str(repo / "test_jsonl_ops.py")]),
