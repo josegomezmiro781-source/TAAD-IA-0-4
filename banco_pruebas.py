@@ -14,6 +14,7 @@ from reporte_guard import ReporteGuard
 CARPETA_DEFECTO = Path("/content/TAAD-IA-0-4")
 RUTA_REPORTE_DEFECTO = CARPETA_DEFECTO / "reportes_banco.jsonl"
 PIEZAS_DEFECTO = ["senal_guard", "log_guard", "config_guard"]
+TOLERANCIA_DELTA_MS_DEFECTO = 0.05
 
 
 def _cargar_linea_jsonl(linea: str) -> dict[str, Any] | None:
@@ -72,6 +73,7 @@ def correr_banco(
     ruta_reporte: Path = RUTA_REPORTE_DEFECTO,
     umbral_ms: float | None = None,
     salida_json: bool = False,
+    tolerancia_delta_ms: float = TOLERANCIA_DELTA_MS_DEFECTO,
 ) -> int:
     base = Path(carpeta)
     if str(base) not in sys.path:
@@ -95,15 +97,16 @@ def correr_banco(
     delta_ms = round(media_actual - float(prev_ms), 3) if isinstance(prev_ms, (int, float)) else None
     peor = max(resultados, key=lambda r: float(r["ms"]), default={"pieza": "-", "ms": 0.0})
 
+    tol = max(0.0, float(tolerancia_delta_ms))
     racha_prev = 0
     for obj in reversed(prev_validos):
         meta = obj.get("meta")
         d = meta.get("delta_media_ms") if isinstance(meta, dict) else None
-        if isinstance(d, (int, float)) and float(d) > 0:
+        if isinstance(d, (int, float)) and float(d) > tol:
             racha_prev += 1
         else:
             break
-    racha_subida_n = (racha_prev + 1) if (delta_ms is not None and delta_ms > 0) else 0
+    racha_subida_n = (racha_prev + 1) if (delta_ms is not None and delta_ms > tol) else 0
     racha_subida = racha_subida_n >= 2
 
     lentas = [r["pieza"] for r in resultados if umbral_ms is not None and float(r["ms"]) > float(umbral_ms)]
@@ -121,6 +124,7 @@ def correr_banco(
         "carpeta": str(base),
         "piezas": list(piezas),
         "umbral_ms": umbral_ms,
+        "tolerancia_delta_ms": tol,
         "peor_pieza": peor.get("pieza"),
         "delta_media_ms": delta_ms,
         "racha_subida": racha_subida,
@@ -150,6 +154,7 @@ def correr_banco(
             "ruta_reporte": str(ruta_r),
             "latencia_media_ms": media_actual,
             "delta_media_ms": delta_ms,
+            "tolerancia_delta_ms": tol,
             "media_5_ms": media_5_ms,
             "media_10_ms": media_10_ms,
             "peor_pieza": peor.get("pieza"),
@@ -175,7 +180,7 @@ def correr_banco(
     print(f"Latencia media: {media_actual} ms")
     print(f"Peor pieza: {peor.get('pieza')} ({peor.get('ms')} ms)")
     if delta_ms is not None:
-        print(f"Delta media: {delta_ms:+.3f} ms")
+        print(f"Delta media: {delta_ms:+.3f} ms (tol={tol:.3f} ms)")
     print(f"Media 5 corridas: {media_5_ms:.3f} ms")
     print(f"Media 10 corridas: {media_10_ms:.3f} ms")
     print(f"Integridad historial: {len(post_validos)}/{post_total} válidos, {post_corruptos} corruptos")
@@ -193,6 +198,7 @@ def _parsear_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--piezas", nargs="+", default=list(PIEZAS_DEFECTO))
     parser.add_argument("--ruta-reporte", type=Path, default=RUTA_REPORTE_DEFECTO)
     parser.add_argument("--umbral-ms", type=float, default=None)
+    parser.add_argument("--tolerancia-delta-ms", type=float, default=TOLERANCIA_DELTA_MS_DEFECTO)
     parser.add_argument("--detalle", action="store_true")
     parser.add_argument("--json", action="store_true", dest="salida_json")
     return parser.parse_args(argv)
@@ -207,6 +213,7 @@ def _main(argv: list[str] | None = None) -> int:
         ruta_reporte=args.ruta_reporte,
         umbral_ms=args.umbral_ms,
         salida_json=bool(args.salida_json),
+        tolerancia_delta_ms=float(args.tolerancia_delta_ms),
     )
 
 
