@@ -5,3 +5,4 @@ __pycache__/
 *.bak.jsonl
 *.bak.*.jsonl
 reportes_banco.jsonl
+.logs_archivo/
