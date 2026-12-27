@@ -7,11 +7,17 @@ Banco de pruebas, auditoría JSONL y rotación segura para `banco_pruebas.py`.
 ```bash
 python ejecutar_suite.py
 python ejecutar_suite.py --json
+python ejecutar_suite.py --umbral-rotacion 200
 python banco_pruebas.py --umbral-ms 50.0 --tolerancia-delta-ms 0.05 --json
 python resumen_jsonl.py --ultimas 10
 python rotar_jsonl.py --conservar 200
 python rotar_jsonl.py --conservar 200 --aplicar
 ```
+
+## Aviso de rotación en `ejecutar_suite.py`
+
+- `--umbral-rotacion N` (por defecto `200`): comprueba cuántas líneas no vacías tiene `reportes_banco.jsonl`.
+- Si se supera `N`, el paso `aviso_rotacion` muestra `AVISO` sin alterar el código de salida (`rc=0`), para que puedas rotar con `rotar_jsonl.py` cuando convenga.
 
 ## Códigos de salida de `banco_pruebas.py`
 
