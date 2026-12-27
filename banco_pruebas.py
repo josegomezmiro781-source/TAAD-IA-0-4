@@ -14,7 +14,7 @@ def correr_banco(
     piezas: list[str] = PIEZAS,
     mostrar_detalle: bool = False,
     ruta_reporte: Path = RUTA_REPORTE_DEFECTO,
-) -> int:
+    umbral_ms: float | None = None) -> int:
     base = carpeta if carpeta.is_dir() else Path.cwd()
     if str(base) not in sys.path:
         sys.path.insert(0, str(base))
@@ -51,6 +51,10 @@ def correr_banco(
     previo = guard.validar_jsonl()
     print(f"Historial previo: {previo['validos']}/{previo['total']} válidos, {previo['corruptos']} corruptos")
     reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas)})
+    if umbral_ms is not None:
+        lentas = [r["pieza"] for r in resultados_detalle if float(r.get("ms", 0.0)) > umbral_ms]
+        if lentas:
+            print(f"AVISO latencia > {umbral_ms} ms: {lentas}")
     print(f"Reporte guardado: {ruta_reporte} ({reg['estado']})")
     print(f"Latencia media: {reg.get('latencia_media_ms', 0.0)} ms")
     return 0 if ok_count == total else 1
