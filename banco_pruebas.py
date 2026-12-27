@@ -47,6 +47,8 @@ def correr_banco(
 
     mod_rep = importlib.reload(sys.modules["reporte_guard"]) if "reporte_guard" in sys.modules else importlib.import_module("reporte_guard")
     guard = mod_rep.ReporteGuard(ruta_reporte)
+    previo = guard.validar_jsonl()
+    print(f"Historial previo: {previo['validos']}/{previo['total']} válidos, {previo['corruptos']} corruptos")
     reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas)})
     print(f"Reporte guardado: {ruta_reporte} ({reg['estado']})")
     return 0 if ok_count == total else 1
