@@ -113,6 +113,15 @@ def correr_banco(
                             except Exception:
                                 _corruptas += 1
                         print(f"Integridad historial: {_total_lineas - _corruptas}/{_total_lineas} válidos, {_corruptas} corruptos")
+                        try:
+                            _r_n = _racha_subida_n if "_racha_subida_n" in locals() else 0
+                            _a_u = bool(_alerta_umbral) if "_alerta_umbral" in locals() else False
+                            print(f"Estado telemetría: racha={_r_n}, alerta_umbral={_a_u}")
+                            if "_media_5_ms" in locals() and umbral_ms is not None and float(_media_5_ms) >= float(umbral_ms):
+                                print(f"AVISO: media_5_ms ({_media_5_ms:.3f} ms) >= umbral ({float(umbral_ms):.1f} ms)")
+                        except Exception:
+                            pass
+
                 except Exception:
                     pass
 
