@@ -21,7 +21,7 @@ def correr_banco(
 
     ok_count = 0
     resultados_detalle: list[dict[str, Any]] = []
-    print("=== RESUMEN FERRETERÍA ===")
+    print("=== RESUMEN BANCO ===")
 
     for nombre in piezas:
         t0 = time.perf_counter()
