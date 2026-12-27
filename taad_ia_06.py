@@ -1247,16 +1247,14 @@ def ejecutar_prueba_estres_06() -> None:
 
     motor.cargar_banco_disyuntivo(banco_disyuntivo)
 
-    print("
-REFERENCIA OPERATIVA REGISTRADA.")
+    print("\nREFERENCIA OPERATIVA REGISTRADA.")
     print("Se inicia el flujo de propuestas afines.")
 
     for paso, solucion in enumerate(flujo_afin, start=1):
 
         resultado = motor.ejecutar_ciclo_taad(solucion)
 
-        print(f"
-[Iteración {paso}]")
+        print(f"\n[Iteración {paso}]")
         print(f"Propuesta: {solucion.descripcion}")
         print(
             "Similitud Jaccard previa: "
@@ -1268,8 +1266,7 @@ REFERENCIA OPERATIVA REGISTRADA.")
             print("Reacoplamiento completado.")
             break
 
-    print("
-" + "-" * 72)
+    print("\n" + "-" * 72)
     print("RESULTADO DE LA PRUEBA")
     print("-" * 72)
 
@@ -1278,23 +1275,20 @@ REFERENCIA OPERATIVA REGISTRADA.")
     for clave, valor in resumen.items():
         print(f"{clave}: {valor}")
 
-    print("
-EXPERIMENTOS PENDIENTES:")
+    print("\nEXPERIMENTOS PENDIENTES:")
 
     for experimento in motor.experimentos_pendientes:
         print(f"- {experimento['propuesta']}")
         print(f"  Motivos: {experimento['motivos']}")
 
-    print("
-EXPERIMENTOS RECHAZADOS:")
+    print("\nEXPERIMENTOS RECHAZADOS:")
 
     for experimento in motor.experimentos_rechazados:
         print(f"- {experimento['propuesta']}")
         print(f"  Fase: {experimento['fase']}")
         print(f"  Motivos: {experimento['motivos']}")
 
-    print("
-TRAZABILIDAD DE FASES:")
+    print("\nTRAZABILIDAD DE FASES:")
 
     for evento in motor.historial_fases:
         print(
@@ -1303,8 +1297,7 @@ TRAZABILIDAD DE FASES:")
             f"{evento['motivo']}"
         )
 
-    print("
-NOTA METODOLÓGICA:")
+    print("\nNOTA METODOLÓGICA:")
     print(
         "Los porcentajes del caso de Níjar son datos simulados. "
         "Las alternativas pueden superar el filtro estructural, "
