@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import importlib
 import json
 import sys
@@ -70,6 +71,7 @@ def correr_banco(
     mostrar_detalle: bool = False,
     ruta_reporte: Path = RUTA_REPORTE_DEFECTO,
     umbral_ms: float | None = None,
+    salida_json: bool = False,
 ) -> int:
     base = Path(carpeta)
     if str(base) not in sys.path:
@@ -128,6 +130,37 @@ def correr_banco(
         "media_10_ms": media_10_ms,
     }
     reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados, meta)
+    post_validos, post_total, post_corruptos = _leer_historial(ruta_r)
+
+    if ok_count != total:
+        rc = 1
+    elif alerta_umbral:
+        rc = 2
+    elif post_corruptos > 0:
+        rc = 3
+    else:
+        rc = 0
+
+    if salida_json:
+        payload = {
+            "rc": rc,
+            "estado": reg["estado"],
+            "ok": ok_count,
+            "total": total,
+            "ruta_reporte": str(ruta_r),
+            "latencia_media_ms": media_actual,
+            "delta_media_ms": delta_ms,
+            "media_5_ms": media_5_ms,
+            "media_10_ms": media_10_ms,
+            "peor_pieza": peor.get("pieza"),
+            "racha_subida_n": racha_subida_n,
+            "alerta_umbral": alerta_umbral,
+            "historial_previo": {"validos": len(prev_validos), "total": prev_total, "corruptos": prev_corruptos},
+            "integridad_historial": {"validos": len(post_validos), "total": post_total, "corruptos": post_corruptos},
+            "resultados": resultados,
+        }
+        print(json.dumps(payload, ensure_ascii=False))
+        return rc
 
     print("=== RESUMEN BANCO ===")
     for r in resultados:
@@ -145,22 +178,40 @@ def correr_banco(
         print(f"Delta media: {delta_ms:+.3f} ms")
     print(f"Media 5 corridas: {media_5_ms:.3f} ms")
     print(f"Media 10 corridas: {media_10_ms:.3f} ms")
-
-    post_validos, post_total, post_corruptos = _leer_historial(ruta_r)
     print(f"Integridad historial: {len(post_validos)}/{post_total} válidos, {post_corruptos} corruptos")
     print(f"Estado telemetría: racha={racha_subida_n}, alerta_umbral={alerta_umbral}")
     if umbral_ms is not None and media_5_ms >= float(umbral_ms):
         print(f"AVISO: media_5_ms ({media_5_ms:.3f} ms) >= umbral ({float(umbral_ms):.1f} ms)")
     if racha_subida:
         print(f"AVISO: Racha subida de latencia media ({racha_subida_n} corridas)")
+    return rc
 
-    if ok_count != total:
-        return 1
-    if alerta_umbral:
-        return 2
-    if post_corruptos > 0:
-        return 3
-    return 0
+
+def _parsear_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Banco de pruebas TAAD-IA-0-4")
+    parser.add_argument("--carpeta", type=Path, default=CARPETA_DEFECTO)
+    parser.add_argument("--piezas", nargs="+", default=list(PIEZAS_DEFECTO))
+    parser.add_argument("--ruta-reporte", type=Path, default=RUTA_REPORTE_DEFECTO)
+    parser.add_argument("--umbral-ms", type=float, default=None)
+    parser.add_argument("--detalle", action="store_true")
+    parser.add_argument("--json", action="store_true", dest="salida_json")
+    return parser.parse_args(argv)
+
+
+def _main(argv: list[str] | None = None) -> int:
+    args = _parsear_args(argv)
+    return correr_banco(
+        carpeta=args.carpeta,
+        piezas=list(args.piezas),
+        mostrar_detalle=bool(args.detalle),
+        ruta_reporte=args.ruta_reporte,
+        umbral_ms=args.umbral_ms,
+        salida_json=bool(args.salida_json),
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())
 
 
 def autoprueba() -> None:
