@@ -59,6 +59,17 @@ def correr_banco(
     print(f"Latencia media: {reg.get('latencia_media_ms', 0.0)} ms")
     peor = max(resultados_detalle, key=lambda r: float(r.get("ms", 0.0)), default={})
     print(f"Peor pieza: {peor.get('pieza')} ({peor.get('ms')} ms)")
+    try:
+        _p = Path(ruta_reporte) if "ruta_reporte" in locals() and ruta_reporte else (base / "reportes_banco.jsonl")
+        _ls = [x for x in _p.read_text(encoding="utf-8").splitlines() if x.strip()] if _p.exists() else []
+        if len(_ls) >= 2:
+            import json as _json
+            _prev = _json.loads(_ls[-2]).get("latencia_media_ms")
+            if _prev is not None:
+                print(f"Delta media: {float(reg.get('latencia_media_ms', 0.0)) - float(_prev):+.3f} ms")
+    except Exception:
+        pass
+
 
     return 0 if ok_count == total else 1
 
