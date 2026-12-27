@@ -1,0 +1,1 @@
+Corte de latencia sin reload: #1-#29 miden import_module + reload + autoprueba(); desde #30 se mide solo autoprueba() (v6=0.235 ms en 32/32).
