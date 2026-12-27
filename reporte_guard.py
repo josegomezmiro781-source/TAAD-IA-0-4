@@ -54,3 +54,13 @@ class ReporteGuard:
             except json.JSONDecodeError:
                 corruptos += 1
         return {"total": validos + corruptos, "validos": validos, "corruptos": corruptos}
+
+    def recortar_lineas(self, max_lineas: int = 200) -> int:
+        if max_lineas < 1 or not self.ruta.exists():
+            return 0
+        lineas = [x for x in self.ruta.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if len(lineas) <= max_lineas:
+            return 0
+        eliminadas = len(lineas) - max_lineas
+        self.ruta.write_text("\n".join(lineas[-max_lineas:]) + "\n", encoding="utf-8")
+        return eliminadas
