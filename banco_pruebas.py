@@ -53,16 +53,17 @@ def _leer_historial(ruta: Path) -> tuple[list[dict[str, Any]], int, int]:
 
 
 def _evaluar_pieza(base: Path, nombre: str) -> dict[str, Any]:
-    t0 = time.perf_counter()
+    t0: float | None = None
     try:
         mod = importlib.import_module(nombre)
         importlib.reload(mod)
+        t0 = time.perf_counter()
         if hasattr(mod, "autoprueba"):
             mod.autoprueba()
         ms = round((time.perf_counter() - t0) * 1000.0, 3)
         return {"pieza": nombre, "ok": True, "ms": ms, "info": "OK"}
     except Exception as exc:
-        ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        ms = round((time.perf_counter() - t0) * 1000.0, 3) if t0 is not None else 0.0
         return {"pieza": nombre, "ok": False, "ms": ms, "info": f"ERROR: {exc}"}
 
 
