@@ -50,7 +50,7 @@ def correr_banco(
     guard = mod_rep.ReporteGuard(ruta_reporte)
     previo = guard.validar_jsonl()
     print(f"Historial previo: {previo['validos']}/{previo['total']} válidos, {previo['corruptos']} corruptos")
-    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas)})
+    reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas), "umbral_ms": umbral_ms})
     if umbral_ms is not None:
         lentas = [r["pieza"] for r in resultados_detalle if float(r.get("ms", 0.0)) > umbral_ms]
         if lentas:
