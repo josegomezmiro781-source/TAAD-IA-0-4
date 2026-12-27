@@ -1,3 +1,6 @@
 __pycache__/
-
-reportes_banco.jsonl
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.bak.jsonl
+*.bak.*.jsonl
