@@ -3,6 +3,7 @@ import importlib, io, sys, time
 from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
+import tempfile
 
 CARPETA_DEFECTO = Path("/content/TAAD-IA-0-4")
 RUTA_REPORTE_DEFECTO = CARPETA_DEFECTO / "reportes_banco.jsonl"
@@ -52,3 +53,14 @@ def correr_banco(
     reg = guard.guardar_resumen("banco_pruebas", ok_count, total, resultados_detalle, {"carpeta": str(base), "piezas": list(piezas)})
     print(f"Reporte guardado: {ruta_reporte} ({reg['estado']})")
     return 0 if ok_count == total else 1
+
+
+def autoprueba() -> None:
+    from reporte_guard import ReporteGuard
+    with tempfile.TemporaryDirectory() as tmp:
+        ruta = Path(tmp) / "test_reportes.jsonl"
+        guard = ReporteGuard(ruta)
+        guard.guardar_resumen("test", 1, 1, [{"pieza": "x", "ok": True, "ms": 0.1, "info": "OK"}])
+        ruta.open("a", encoding="utf-8").write("{corrupto\n")
+        res = guard.validar_jsonl()
+        assert res == {"total": 2, "validos": 1, "corruptos": 1}, res
