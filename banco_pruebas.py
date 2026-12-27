@@ -106,7 +106,9 @@ def correr_banco(
                             try:
                                 _obj = json.loads(_linea)
                                 _media = _obj.get("latencia_media_ms")
-                                if not isinstance(_obj, dict) or _obj.get("estado") not in ("PASA", "FALLA") or _media is None or float(_media) < 0:
+                                _res = _obj.get("resultados")
+                                _media_ok = (_media is None and isinstance(_res, list)) or (_media is not None and float(_media) >= 0)
+                                if not isinstance(_obj, dict) or _obj.get("estado") not in ("PASA", "FALLA") or not _media_ok:
                                     _corruptas += 1
                             except Exception:
                                 _corruptas += 1
