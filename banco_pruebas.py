@@ -94,6 +94,26 @@ def correr_banco(
                 print(f"Delta media: {float(reg.get('latencia_media_ms', 0.0)) - float(_prev):+.3f} ms")
                 if "_media_5_ms" in locals(): print(f"Media 5 corridas: {_media_5_ms:.3f} ms")
                 if "_media_10_ms" in locals(): print(f"Media 10 corridas: {_media_10_ms:.3f} ms")
+                try:
+                    _ruta_hist = Path(ruta_reporte) if "ruta_reporte" in locals() and ruta_reporte else (base / "reportes_banco.jsonl")
+                    if _ruta_hist.exists():
+                        _corruptas = 0
+                        _total_lineas = 0
+                        for _linea in _ruta_hist.read_text(encoding="utf-8").splitlines():
+                            if not _linea.strip():
+                                continue
+                            _total_lineas += 1
+                            try:
+                                _obj = json.loads(_linea)
+                                _media = _obj.get("latencia_media_ms")
+                                if not isinstance(_obj, dict) or _obj.get("estado") not in ("PASA", "FALLA") or _media is None or float(_media) < 0:
+                                    _corruptas += 1
+                            except Exception:
+                                _corruptas += 1
+                        print(f"Integridad historial: {_total_lineas - _corruptas}/{_total_lineas} válidos, {_corruptas} corruptos")
+                except Exception:
+                    pass
+
 
 
                 try:
