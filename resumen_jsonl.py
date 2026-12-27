@@ -43,6 +43,16 @@ def auditar_jsonl(ruta: Path = RUTA_DEFECTO, ultimas: int = 10) -> dict[str, Any
     ultimo = validos[-1] if validos else {}
     meta_ultimo = ultimo.get("meta") if isinstance(ultimo.get("meta"), dict) else {}
 
+    delta_ultima_ms: float | None = None
+    if len(validos) >= 2:
+        m_prev = validos[-2].get("latencia_media_ms")
+        m_curr = ultimo.get("latencia_media_ms")
+        if (
+            isinstance(m_prev, (int, float)) and not isinstance(m_prev, bool)
+            and isinstance(m_curr, (int, float)) and not isinstance(m_curr, bool)
+        ):
+            delta_ultima_ms = round(float(m_curr) - float(m_prev), 3)
+
     return {
         "existe": True,
         "ruta": str(ruta),
@@ -52,6 +62,7 @@ def auditar_jsonl(ruta: Path = RUTA_DEFECTO, ultimas: int = 10) -> dict[str, Any
         "ultimo_estado": ultimo.get("estado"),
         "ultima_media_ms": ultimo.get("latencia_media_ms"),
         "media_ventana_ms": round(sum(medias) / len(medias), 3) if medias else None,
+        "delta_ultima_ms": delta_ultima_ms,
         "racha_subida_n": meta_ultimo.get("racha_subida_n", 0),
         "alerta_umbral": bool(meta_ultimo.get("alerta_umbral", False)),
     }
@@ -68,11 +79,13 @@ def _main(argv: list[str] | None = None) -> int:
     if args.salida_json:
         print(json.dumps(info, ensure_ascii=False))
     else:
+        delta = info.get("delta_ultima_ms")
+        delta_txt = f"{delta:+.3f} ms" if isinstance(delta, (int, float)) else "n/a"
         print(
             f"JSONL {info['ruta']}: {info['validos']}/{info['total']} validos, "
             f"{info['corruptos']} corruptos, ultimo={info['ultimo_estado']} "
             f"({info.get('ultima_media_ms')} ms, v{args.ultimas}={info.get('media_ventana_ms')} ms, "
-            f"racha={info.get('racha_subida_n')})"
+            f"racha={info.get('racha_subida_n')}, delta={delta_txt})"
         )
     return 3 if info["corruptos"] > 0 else 0
 
