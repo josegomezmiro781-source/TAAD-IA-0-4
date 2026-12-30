@@ -1,3 +1,11 @@
+
+# TAAD
+
+Security and stability software. Bench test phase completed.
+
+Looking for collaborators or laboratories for hardware validation. If you are interested in coordinating a test, please get in touch.
+
+
 # TAAD-IA-0-4
 
 Banco de pruebas, auditoría JSONL y rotación segura para `banco_pruebas.py`.
